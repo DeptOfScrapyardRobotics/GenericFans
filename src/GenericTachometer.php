@@ -2,55 +2,66 @@
 
 namespace DeptOfScrapyardRobotics\Actuators\GenericFans;
 
-use BareMetal\Sensors\Sensor;
-use GPIO\Digital\Input\DigitalInput;
-use GPIO\Contracts\Digital\EdgeEvent;
-use BareMetal\Contracts\Sensors\Speed\RPMReadings;
+use Fabricate\Contracts\Circuits\Attributes\IntegratedCircuit;
+use Fabricate\Contracts\Circuits\IntegratedCircuit as CircuitContract;
+use GeneralPurposeIO\Contracts\Digital\LineBias;
+use GeneralPurposeIO\Contracts\Digital\SignalEdge;
+use GeneralPurposeIO\Digital\DigitalIO;
+use GeneralPurposeIO\Digital\DigitalInputPin;
 
-class GenericTachometer extends Sensor implements RPMReadings
+#[IntegratedCircuit('GPIO')]
+class GenericTachometer implements CircuitContract
 {
-    public function __construct(
-        protected DigitalInput $input,
-    ) {}
+    public function __construct(protected GenericTachometerCarrierTransport $transport) {}
 
-    /**
-     * Sample tach edges for $sample_ms and return revolutions per minute.
-     *
-     * PC fans usually emit 2 pulses per revolution on an open-collector tach
-     * line. Configure the DigitalInput with an internal pull-up
-     * (LineBias::PULL_UP), rising-edge events, and a short listen timeout
-     * (e.g. 1–10ms) so the sample loop can honor the window without blocking
-     * past it. Without a pull-up the line floats and rpm() stays at 0.
-     *
-     * @throws GenericFanException
-     */
+    public static function fromDigitalInput(DigitalInputPin $input): static
+    {
+        return new static(new GenericTachometerCarrierTransport(digital: $input));
+    }
+
+    public static function gpio(
+        string|int $device,
+        int $pin,
+        ?string $adapter = null,
+        LineBias $bias = LineBias::PULL_UP,
+        int $timeout_ms = 5,
+    ): static {
+        $input = DigitalIO::adapter($adapter)
+            ->device($device)
+            ->bus()
+            ->input($pin, rising_events: true, line_bias: $bias, timeout_ms: $timeout_ms);
+
+        return static::fromDigitalInput($input);
+    }
+
     public function rpm(int $sample_ms = 500, int $pulses_per_revolution = 2): float
     {
         if ($sample_ms <= 0) {
             throw GenericFanException::invalidSampleWindow($sample_ms);
         }
-
         if ($pulses_per_revolution <= 0) {
             throw GenericFanException::invalidPulsesPerRevolution($pulses_per_revolution);
         }
 
-        $this->input->flush();
-
         $deadline = hrtime(true) + ($sample_ms * 1_000_000);
         $pulses = 0;
-
         while (hrtime(true) < $deadline) {
-            $edge = $this->input->listen();
-
-            if (is_null($edge)) {
-                continue;
-            }
-
-            if ($edge->event === EdgeEvent::RISING) {
+            $event = $this->transport->listen(rising_events: true, timeout_ms: min(5, $sample_ms));
+            if (! is_null($event) && $event->edge === SignalEdge::RISING) {
                 $pulses++;
             }
         }
 
         return ($pulses / $pulses_per_revolution) * (60_000.0 / $sample_ms);
+    }
+
+    public function input(): DigitalInputPin
+    {
+        return $this->transport->input();
+    }
+
+    public function close(): void
+    {
+        $this->transport->close();
     }
 }
