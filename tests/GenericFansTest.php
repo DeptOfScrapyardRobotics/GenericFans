@@ -1,11 +1,12 @@
 <?php
 
+use DeptOfScrapyardRobotics\Actuators\GenericFans\Enums\GenericFansCatalogIc;
 use DeptOfScrapyardRobotics\Actuators\GenericFans\GenericControllableFan;
 use DeptOfScrapyardRobotics\Actuators\GenericFans\GenericDigitalFan;
 use DeptOfScrapyardRobotics\Actuators\GenericFans\GenericFanCarrierTransport;
 use DeptOfScrapyardRobotics\Actuators\GenericFans\GenericTachometer;
 use DeptOfScrapyardRobotics\Actuators\GenericFans\GenericTachometerCarrierTransport;
-use Fabricate\Contracts\Circuits\Attributes\IntegratedCircuit;
+use GeneralPurposeIO\Contracts\Circuits\Attributes\IntegratedCircuit;
 use GeneralPurposeIO\Contracts\Digital\SignalEdge;
 use GeneralPurposeIO\Contracts\PWM\PWMPolarity;
 use GeneralPurposeIO\Digital\DigitalEdgeEvent;
@@ -165,9 +166,15 @@ it('declares provider discovery metadata', function () {
 
     expect($manifest['extra']['scrapyard-io']['providers'])->toContain(
         'DeptOfScrapyardRobotics\\Actuators\\GenericFans\\GenericFansServiceProvider',
-    )->and($provider)->toContain(
-        "'generic-digital-fan'",
-        "'generic-controllable-fan'",
-        "'generic-tachometer'",
-    );
+    )->and($manifest['version'])->toBe('0.7.0')
+        ->and($provider)->toContain(
+            'GenericFansCatalogIc::GENERIC_DIGITAL_FAN',
+            'GenericFansCatalogIc::GENERIC_CONTROLLABLE_FAN',
+            'GenericFansCatalogIc::GENERIC_TACHOMETER',
+            'registerProfileCommand',
+        )->and(GenericFansCatalogIc::slugs())->toBe([
+            'generic-digital-fan',
+            'generic-controllable-fan',
+            'generic-tachometer',
+        ]);
 });

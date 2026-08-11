@@ -2,7 +2,7 @@
 
 namespace DeptOfScrapyardRobotics\Actuators\GenericFans;
 
-use Fabricate\Contracts\Actuation\ActuatorException;
+use Waveforms\Contracts\Actuation\ActuatorException;
 
 class GenericFanException extends ActuatorException
 {

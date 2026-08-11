@@ -2,7 +2,7 @@
 
 namespace DeptOfScrapyardRobotics\Actuators\GenericFans;
 
-use Fabricate\Contracts\Circuits\Attributes\IntegratedCircuit;
+use GeneralPurposeIO\Contracts\Circuits\Attributes\IntegratedCircuit;
 use GeneralPurposeIO\Digital\DigitalIO;
 use GeneralPurposeIO\Digital\DigitalOutputPin;
 

@@ -2,8 +2,8 @@
 
 namespace DeptOfScrapyardRobotics\Actuators\GenericFans;
 
-use Fabricate\Contracts\Circuits\Attributes\IntegratedCircuit;
-use Fabricate\Contracts\Circuits\IntegratedCircuit as CircuitContract;
+use GeneralPurposeIO\Contracts\Circuits\Attributes\IntegratedCircuit;
+use GeneralPurposeIO\Contracts\Circuits\IntegratedCircuit as CircuitContract;
 use GeneralPurposeIO\Contracts\Digital\LineBias;
 use GeneralPurposeIO\Contracts\Digital\SignalEdge;
 use GeneralPurposeIO\Digital\DigitalIO;

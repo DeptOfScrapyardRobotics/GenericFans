@@ -2,7 +2,7 @@
 
 namespace DeptOfScrapyardRobotics\Actuators\GenericFans;
 
-use Fabricate\Contracts\Actuation\Interfaces\Fan;
+use Waveforms\Contracts\Actuation\Interfaces\Fan;
 
 abstract class GenericFan implements Fan
 {
